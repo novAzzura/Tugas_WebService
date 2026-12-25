@@ -1,0 +1,27 @@
+services:
+  service-destinasi:
+    build: ./service-destinasi
+    container_name: wisataku-service-destinasi
+    restart: unless-stopped
+
+    env_file:
+      - ./service-destinasi/.env
+
+    expose:
+      - "5001"
+
+  gateway:
+    build: ./gateway
+    container_name: wisataku-gateway
+    restart: unless-stopped
+
+    ports:
+      - "3000:3000"
+
+    depends_on:
+      - service-destinasi
+
+networks:
+  default:
+    external: true
+    name: wisataku-api_default

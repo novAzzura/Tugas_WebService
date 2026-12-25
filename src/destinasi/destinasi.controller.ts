@@ -1,117 +1,67 @@
+
 import {
   Controller,
   Get,
   Post,
   Patch,
   Delete,
-  Body,
   Param,
+  Body,
+  Query,
+  ParseIntPipe,
+  HttpCode,
+
 } from '@nestjs/common';
 
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-} from '@nestjs/swagger';
-
+import { ApiTags, ApiOperation } from '@nestjs/swagger';
+import { DestinasiService } from './destinasi.service.js';
 import { CreateDestinasiDto } from './dto/create-destinasi.dto.js';
 import { UpdateDestinasiDto } from './dto/update-destinasi.dto.js';
+import { UseGuards } from '@nestjs/common'; 
+import { JwtAuthGuard } from '../auth/jwt-auth.guard.js'; 
+import { RolesGuard } from '../auth/roles.guard.js'; 
+import { Roles } from '../auth/roles.decorator.js';
 
 @ApiTags('Destinasi')
 @Controller('destinasi')
 export class DestinasiController {
+  constructor(
+    private readonly destinasiService: DestinasiService,
+  ) {}
 
-  // GET /destinasi
   @Get()
   @ApiOperation({
-    summary: 'Menampilkan daftar destinasi wisata',
+    summary:
+      'Menampilkan daftar destinasi, dapat difilter berdasarkan kategori',
   })
-  @ApiResponse({
-    status: 200,
-    description: 'Daftar destinasi berhasil diambil',
-  })
-  findAll() {
-    return 'Daftar destinasi wisata akan tampil di sini';
+  findAll(@Query('kategori') kategori?: string) {
+    return this.destinasiService.findAll(kategori);
   }
 
-  // GET /destinasi/:id
   @Get(':id')
-  @ApiOperation({
-    summary: 'Menampilkan detail destinasi berdasarkan ID',
-  })
-  @ApiResponse({
-    status: 200,
-    description: 'Detail destinasi berhasil diambil',
-  })
-  @ApiResponse({
-    status: 404,
-    description: 'Destinasi tidak ditemukan',
-  })
-  findOne(@Param('id') id: string) {
-    return {
-      id,
-      nama: 'Pantai Kuta Mandalika',
-      kategori: 'Pantai',
-      hargaTiket: 15000,
-    };
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.destinasiService.findOne(id);
   }
 
-  // POST /destinasi
-  @Post()
-  @ApiOperation({
-    summary: 'Menambahkan destinasi baru (khusus admin)',
-  })
-  @ApiResponse({
-    status: 201,
-    description: 'Destinasi berhasil dibuat',
-  })
-  @ApiResponse({
-    status: 400,
-    description: 'Data tidak valid',
-  })
+  @Post() 
+  @UseGuards(JwtAuthGuard, RolesGuard) 
+  @Roles('admin')
   create(@Body() dto: CreateDestinasiDto) {
-    return dto;
+    return this.destinasiService.create(dto);
   }
 
-  // PATCH /destinasi/:id
   @Patch(':id')
-  @ApiOperation({
-    summary: 'Memperbarui data destinasi berdasarkan ID',
-  })
-  @ApiResponse({
-    status: 200,
-    description: 'Destinasi berhasil diperbarui',
-  })
-  @ApiResponse({
-    status: 404,
-    description: 'Destinasi tidak ditemukan',
-  })
   update(
-    @Param('id') id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateDestinasiDto,
   ) {
-    return {
-      id,
-      ...dto,
-    };
+    return this.destinasiService.update(id, dto);
   }
 
-  // DELETE /destinasi/:id
   @Delete(':id')
-  @ApiOperation({
-    summary: 'Menghapus destinasi berdasarkan ID',
-  })
-  @ApiResponse({
-    status: 200,
-    description: 'Destinasi berhasil dihapus',
-  })
-  @ApiResponse({
-    status: 404,
-    description: 'Destinasi tidak ditemukan',
-  })
-  remove(@Param('id') id: string) {
-    return {
-      message: `Destinasi dengan ID ${id} berhasil dihapus`,
-    };
+  @HttpCode(200)
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.destinasiService.remove(id);
   }
+
 }

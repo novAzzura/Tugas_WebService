@@ -1,0 +1,20 @@
+services:
+  mariadb:
+    image: mariadb:11
+    container_name: wisataku-mariadb
+    restart: unless-stopped
+
+    environment:
+      MARIADB_ROOT_PASSWORD: root123
+      MARIADB_DATABASE: wisataku
+      MARIADB_USER: wisataku
+      MARIADB_PASSWORD: wisataku123
+
+    ports:
+      - "3307:3306"
+
+    volumes:
+      - wisataku_db:/var/lib/mysql
+
+volumes:
+  wisataku_db:
